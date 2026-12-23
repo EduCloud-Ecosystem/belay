@@ -29,6 +29,12 @@ def test_existing_transition_contract(monkeypatch, mode, stance, confidence, esc
     assert components["abstained"] is abstained
     assert components["escalated"] is bool(escalations)
     assert len(llm.seen_efforts) == (0 if stance == "control" else 1 + escalations)
+    expected_efforts = (
+        []
+        if stance == "control"
+        else [settings.reasoner_effort_default] + [settings.reasoner_effort_escalated] * escalations
+    )
+    assert llm.seen_efforts == expected_efforts
     if stance == "control":
         assert out["message"] == CONTROL_MESSAGE
         assert llm.seen_systems == []
@@ -65,5 +71,9 @@ def test_missing_verifier_evidence_prevents_entry_point_release(monkeypatch, tim
             False, 9, "", "", timed_out, 1, "synthetic unavailable", {}
         ),
     )
+    store = InMemoryStore()
+    before = store.get_learner_state("synthetic_fault")
     with pytest.raises(RuntimeError, match="safety verification unavailable"):
-        run_turn(_payload("synthetic_fault", "peer"), Candidate(), InMemoryStore())
+        run_turn(_payload("synthetic_fault", "peer"), Candidate(), store)
+    assert store.export_jsonl("synthetic_fault") == ""
+    assert store.get_learner_state("synthetic_fault") == before

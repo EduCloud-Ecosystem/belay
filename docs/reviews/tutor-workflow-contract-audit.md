@@ -78,7 +78,7 @@ Results are appended after completion. Historical main CI is successful at this
 exact base: https://github.com/EduCloud-Ecosystem/belay/actions/runs/43756714188 .
 That is upstream evidence, not CI for this new test branch. No fresh full SQLite,
 PostgreSQL, real-container suite, mypy or deployment acceptance is claimed here.
-Only a test module and this audit record are intended changes.
+The test module, this audit record and the linked proposed next-step contracts are the intended changes.
 
 Next concrete action: review this contract/test checkpoint. Before adding a
 mandatory diagnostic-evidence workflow or a human-delivery mechanism, define its
@@ -99,3 +99,45 @@ Checkpoint: base `449c9266b68570419fae874768c7b4e89c4d74d9`; intended files are
 installation succeeded from the three declared backend requirement files. Shared
 root changes and PR #27 remain untouched. No runtime bug requiring a policy change
 was established; this is a bounded test/contract addition for review.
+
+
+## PR #29 review follow-up
+
+Reviewed head `b2851d1b01f1217bcef5570ba77bd8820a8fa0b3`: both upstream
+[PR CI](https://github.com/EduCloud-Ecosystem/belay/actions/runs/51432021491)
+and [push CI](https://github.com/EduCloud-Ecosystem/belay/actions/runs/51431971727)
+passed SQLite, PostgreSQL and quality. These are hosted checks on that head,
+including the existing container acceptance, not additional independent local
+runs or deployed behavior. They supplement the earlier evidence matrix's local
+verification limits; the original run descriptions above remain historical.
+
+Source review found no runtime change or confirmed runtime defect in this patch.
+Two test-coverage findings were addressed:
+
+1. Counting reasoner calls did not establish which effort was requested. The
+   matrix now asserts the complete default/escalated effort sequence, including
+   the zero-call control case and zero-escalation budget.
+2. An exception alone did not establish absence of successful turn side effects.
+   Fault tests now also assert no released-turn trace and unchanged learner state
+   in the in-memory store. This does not claim SQL rollback or HTTP error-shape
+   acceptance, which are separate boundaries.
+
+Current local review rerun: **178 passed, zero failures/errors/skips** using the
+same six-module selection above, with XML at `/tmp/belay-pr29-review.xml`.
+The count includes the two entry-point fault cases absent when the original
+176-case selection began. No totals are added across overlapping runs. The
+changed module passed lint and formatting after the initial format check was
+corrected; `git diff --check` passed. No runtime gate was weakened.
+
+Concrete next steps are proposed in [tutor-contract-next-steps.md](tutor-contract-next-steps.md):
+[diagnostic-evidence issue #30](https://github.com/EduCloud-Ecosystem/belay/issues/30)
+and [human-escalation issue #31](https://github.com/EduCloud-Ecosystem/belay/issues/31).
+Each specifies decisions, states, invariants, failure/negative controls and
+sequenced synthetic acceptance. They remain proposals: neither creates an
+assessment condition, changes a research instrument, grants instructor access,
+or enables notification delivery. #22 remains the separate platform contract.
+
+Handoff: keep PR #29 draft; review the proposed policies first, then implement
+one isolated state/validator slice and its generated-event tests before wiring
+runtime entry points. This follow-up changes only tests and documentation; no
+full local backend rerun, live provider call, student data or deployment is claimed.
